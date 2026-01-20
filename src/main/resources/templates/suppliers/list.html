@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title>供應商管理</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-building me-2"></i>供應商管理</h2>
+        <a th:href="@{/suppliers/new}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>新增供應商
+        </a>
+    </div>
+
+    <!-- 訊息提示 -->
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i><span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i><span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- 搜尋 -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form th:action="@{/suppliers}" method="get" class="row g-3">
+                <div class="col-md-10">
+                    <input type="text" class="form-control" name="keyword" th:value="${keyword}"
+                           placeholder="搜尋供應商代碼、名稱或聯絡人...">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="bi bi-search me-1"></i>搜尋
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 供應商表格 -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                    <tr>
+                        <th style="width: 100px">代碼</th>
+                        <th>名稱</th>
+                        <th style="width: 120px">聯絡人</th>
+                        <th style="width: 130px">電話</th>
+                        <th>Email</th>
+                        <th style="width: 100px">狀態</th>
+                        <th style="width: 150px">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="supplier : ${suppliers.content}">
+                        <td><code th:text="${supplier.code}"></code></td>
+                        <td th:text="${supplier.name}"></td>
+                        <td>
+                            <span th:if="${supplier.contactPerson}" th:text="${supplier.contactPerson}"></span>
+                            <span th:unless="${supplier.contactPerson}" class="text-muted">-</span>
+                        </td>
+                        <td>
+                            <span th:if="${supplier.phone}" th:text="${supplier.phone}"></span>
+                            <span th:unless="${supplier.phone}" class="text-muted">-</span>
+                        </td>
+                        <td>
+                            <span th:if="${supplier.email}" th:text="${supplier.email}" class="small"></span>
+                            <span th:unless="${supplier.email}" class="text-muted">-</span>
+                        </td>
+                        <td>
+                            <span th:if="${supplier.isActive}" class="badge bg-success">啟用</span>
+                            <span th:unless="${supplier.isActive}" class="badge bg-secondary">停用</span>
+                        </td>
+                        <td>
+                            <a th:href="@{/suppliers/{id}/edit(id=${supplier.id})}"
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form th:action="@{/suppliers/{id}/delete(id=${supplier.id})}"
+                                  method="post" class="d-inline"
+                                  onsubmit="return confirm('確定要刪除此供應商？')">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${suppliers.empty}">
+                        <td colspan="7" class="text-center text-muted py-4">
+                            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                            暫無供應商資料
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 分頁 -->
+            <nav th:if="${suppliers.totalPages > 1}" aria-label="分頁導航">
+                <ul class="pagination justify-content-center mb-0">
+                    <li class="page-item" th:classappend="${suppliers.first} ? 'disabled'">
+                        <a class="page-link" th:href="@{/suppliers(page=${suppliers.number - 1}, keyword=${keyword})}">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, suppliers.totalPages - 1)}"
+                        th:classappend="${i == suppliers.number} ? 'active'">
+                        <a class="page-link" th:href="@{/suppliers(page=${i}, keyword=${keyword})}" th:text="${i + 1}"></a>
+                    </li>
+                    <li class="page-item" th:classappend="${suppliers.last} ? 'disabled'">
+                        <a class="page-link" th:href="@{/suppliers(page=${suppliers.number + 1}, keyword=${keyword})}">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+</body>
+</html>

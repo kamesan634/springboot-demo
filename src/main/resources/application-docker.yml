@@ -1,0 +1,41 @@
+# =====================================================
+# Docker 環境配置
+# =====================================================
+
+spring:
+  # 資料庫配置（透過環境變數覆蓋）
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://mysql:3306/springbootdemo_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Taipei&characterEncoding=UTF-8}
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:dev123}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+
+  # JPA 配置
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+
+  # Redis 配置
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:redis}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+      timeout: 5000ms
+
+  # Thymeleaf 生產模式
+  thymeleaf:
+    cache: true
+
+# 日誌配置
+logging:
+  level:
+    root: INFO
+    com.kamesan.erpdemo: DEBUG
+    org.springframework.security: DEBUG
+    org.springframework.session: DEBUG
+    org.hibernate.SQL: WARN

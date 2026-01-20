@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登入 - ERP Demo</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            padding: 15px;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-header .logo {
+            font-size: 48px;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .login-header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+            margin: 0;
+        }
+
+        .login-header p {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .form-floating {
+            margin-bottom: 16px;
+        }
+
+        .form-floating > .form-control {
+            border-radius: 8px;
+        }
+
+        .form-floating > .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .btn-login {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 8px;
+            padding: 12px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .form-check-input:checked {
+            background-color: #667eea;
+            border-color: #667eea;
+        }
+
+        .alert {
+            border-radius: 8px;
+        }
+
+        .test-accounts {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .test-accounts h6 {
+            margin-bottom: 10px;
+            color: #666;
+        }
+
+        .test-accounts code {
+            background: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="logo">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+                <h1>ERP Demo</h1>
+                <p>零售業簡易ERP系統</p>
+            </div>
+
+            <!-- 錯誤訊息 -->
+            <div th:if="${param.error}" class="alert alert-danger" role="alert">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                帳號或密碼錯誤，請重新輸入。
+            </div>
+
+            <!-- 登出訊息 -->
+            <div th:if="${param.logout}" class="alert alert-success" role="alert">
+                <i class="bi bi-check-circle-fill"></i>
+                您已成功登出。
+            </div>
+
+            <!-- Session 過期訊息 -->
+            <div th:if="${param.expired}" class="alert alert-warning" role="alert">
+                <i class="bi bi-clock-fill"></i>
+                您的登入已過期，請重新登入。
+            </div>
+
+            <form th:action="@{/login}" method="post">
+                <div class="form-floating">
+                    <input type="text" class="form-control" id="username" name="username"
+                           placeholder="帳號" required autofocus>
+                    <label for="username"><i class="bi bi-person"></i> 帳號</label>
+                </div>
+
+                <div class="form-floating">
+                    <input type="password" class="form-control" id="password" name="password"
+                           placeholder="密碼" required>
+                    <label for="password"><i class="bi bi-lock"></i> 密碼</label>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="remember-me" name="remember-me">
+                    <label class="form-check-label" for="remember-me">
+                        記住我
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-login w-100">
+                    <i class="bi bi-box-arrow-in-right"></i> 登入
+                </button>
+            </form>
+
+            <div class="test-accounts">
+                <h6><i class="bi bi-info-circle"></i> 測試帳號</h6>
+                <p class="mb-1">帳號：<code>admin</code></p>
+                <p class="mb-0">密碼：<code>password123</code></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

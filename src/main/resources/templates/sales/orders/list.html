@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title>訂單管理</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-receipt me-2"></i>訂單管理</h2>
+    </div>
+
+    <!-- 訊息提示 -->
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i><span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i><span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- 搜尋與篩選 -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form th:action="@{/orders}" method="get" class="row g-3">
+                <div class="col-md-6">
+                    <input type="text" class="form-control" name="keyword" th:value="${keyword}"
+                           placeholder="搜尋訂單編號或客戶...">
+                </div>
+                <div class="col-md-4">
+                    <select class="form-select" name="status">
+                        <option value="">-- 所有狀態 --</option>
+                        <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.text}"
+                                th:selected="${status != null && status == s.name()}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="bi bi-search me-1"></i>搜尋
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 訂單表格 -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                    <tr>
+                        <th style="width: 140px">訂單編號</th>
+                        <th style="width: 160px">時間</th>
+                        <th>客戶</th>
+                        <th>門市</th>
+                        <th style="width: 120px" class="text-end">金額</th>
+                        <th style="width: 100px">狀態</th>
+                        <th style="width: 100px">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="order : ${orders.content}">
+                        <td><code th:text="${order.orderNo}"></code></td>
+                        <td th:text="${#temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+                        <td>
+                            <span th:if="${order.customer != null}" th:text="${order.customer.name}"></span>
+                            <span th:unless="${order.customer != null}" class="text-muted">散客</span>
+                        </td>
+                        <td th:text="${order.store.name}"></td>
+                        <td class="text-end fw-bold">
+                            $<span th:text="${#numbers.formatDecimal(order.totalAmount, 1, 'COMMA', 0, 'POINT')}"></span>
+                        </td>
+                        <td>
+                            <span th:switch="${order.status.name()}">
+                                <span th:case="'PENDING'" class="badge bg-warning text-dark">待處理</span>
+                                <span th:case="'CONFIRMED'" class="badge bg-info">已確認</span>
+                                <span th:case="'PROCESSING'" class="badge bg-primary">處理中</span>
+                                <span th:case="'SHIPPED'" class="badge bg-info">已出貨</span>
+                                <span th:case="'COMPLETED'" class="badge bg-success">已完成</span>
+                                <span th:case="'CANCELLED'" class="badge bg-secondary">已取消</span>
+                                <span th:case="'REFUNDED'" class="badge bg-danger">已退款</span>
+                                <span th:case="*" th:text="${order.status.text}" class="badge bg-secondary"></span>
+                            </span>
+                        </td>
+                        <td>
+                            <a th:href="@{/orders/{id}(id=${order.id})}"
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i> 詳情
+                            </a>
+                        </td>
+                    </tr>
+                    <tr th:if="${orders.empty}">
+                        <td colspan="7" class="text-center text-muted py-4">
+                            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                            暫無訂單資料
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 分頁 -->
+            <nav th:if="${orders.totalPages > 1}" aria-label="分頁導航">
+                <ul class="pagination justify-content-center mb-0">
+                    <li class="page-item" th:classappend="${orders.first} ? 'disabled'">
+                        <a class="page-link" th:href="@{/orders(page=${orders.number - 1}, keyword=${keyword}, status=${status})}">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, orders.totalPages - 1)}"
+                        th:classappend="${i == orders.number} ? 'active'">
+                        <a class="page-link" th:href="@{/orders(page=${i}, keyword=${keyword}, status=${status})}" th:text="${i + 1}"></a>
+                    </li>
+                    <li class="page-item" th:classappend="${orders.last} ? 'disabled'">
+                        <a class="page-link" th:href="@{/orders(page=${orders.number + 1}, keyword=${keyword}, status=${status})}">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+</body>
+</html>

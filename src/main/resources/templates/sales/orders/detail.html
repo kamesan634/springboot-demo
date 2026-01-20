@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title>訂單詳情</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="bi bi-receipt me-2"></i>訂單詳情
+            <small class="text-muted" th:text="${order.orderNo}"></small>
+        </h2>
+        <a th:href="@{/orders}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>返回列表
+        </a>
+    </div>
+
+    <!-- 訊息提示 -->
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i><span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i><span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="row">
+        <!-- 訂單資訊 -->
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">訂單資訊</h5>
+                    <span th:switch="${order.status.name()}">
+                        <span th:case="'PENDING'" class="badge bg-warning text-dark fs-6">待處理</span>
+                        <span th:case="'CONFIRMED'" class="badge bg-info fs-6">已確認</span>
+                        <span th:case="'PROCESSING'" class="badge bg-primary fs-6">處理中</span>
+                        <span th:case="'SHIPPED'" class="badge bg-info fs-6">已出貨</span>
+                        <span th:case="'COMPLETED'" class="badge bg-success fs-6">已完成</span>
+                        <span th:case="'CANCELLED'" class="badge bg-secondary fs-6">已取消</span>
+                        <span th:case="'REFUNDED'" class="badge bg-danger fs-6">已退款</span>
+                        <span th:case="*" th:text="${order.status.text}" class="badge bg-secondary fs-6"></span>
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-borderless mb-0">
+                                <tr>
+                                    <th style="width: 100px">訂單編號</th>
+                                    <td><code th:text="${order.orderNo}"></code></td>
+                                </tr>
+                                <tr>
+                                    <th>建立時間</th>
+                                    <td th:text="${#temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm:ss')}"></td>
+                                </tr>
+                                <tr>
+                                    <th>門市</th>
+                                    <td th:text="${order.store.name}"></td>
+                                </tr>
+                                <tr>
+                                    <th>建立者</th>
+                                    <td th:text="${order.createdBy} ?: '-'"></td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-borderless mb-0">
+                                <tr>
+                                    <th style="width: 100px">客戶</th>
+                                    <td>
+                                        <span th:if="${order.customer != null}" th:text="${order.customer.name}"></span>
+                                        <span th:unless="${order.customer != null}" class="text-muted">散客</span>
+                                    </td>
+                                </tr>
+                                <tr th:if="${order.customer != null}">
+                                    <th>會員編號</th>
+                                    <td th:text="${order.customer.memberNo}"></td>
+                                </tr>
+                                <tr>
+                                    <th>備註</th>
+                                    <td>
+                                        <span th:if="${order.note}" th:text="${order.note}"></span>
+                                        <span th:unless="${order.note}" class="text-muted">-</span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 訂單明細 -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">訂單明細</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                            <tr>
+                                <th>商品</th>
+                                <th style="width: 100px" class="text-end">單價</th>
+                                <th style="width: 80px" class="text-center">數量</th>
+                                <th style="width: 100px" class="text-end">折扣</th>
+                                <th style="width: 120px" class="text-end">小計</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="item : ${order.items}">
+                                <td>
+                                    <div th:text="${item.productName}"></div>
+                                    <small class="text-muted" th:text="${item.productSku}"></small>
+                                </td>
+                                <td class="text-end">$<span th:text="${#numbers.formatDecimal(item.unitPrice, 1, 'COMMA', 0, 'POINT')}"></span></td>
+                                <td class="text-center" th:text="${item.quantity}"></td>
+                                <td class="text-end">
+                                    <span th:if="${item.discount != null && item.discount.compareTo(T(java.math.BigDecimal).ZERO) > 0}"
+                                          class="text-danger">-$<span th:text="${#numbers.formatDecimal(item.discount, 1, 'COMMA', 0, 'POINT')}"></span></span>
+                                    <span th:unless="${item.discount != null && item.discount.compareTo(T(java.math.BigDecimal).ZERO) > 0}">-</span>
+                                </td>
+                                <td class="text-end fw-bold">$<span th:text="${#numbers.formatDecimal(item.subtotal, 1, 'COMMA', 0, 'POINT')}"></span></td>
+                            </tr>
+                            </tbody>
+                            <tfoot class="table-light">
+                            <tr>
+                                <td colspan="4" class="text-end">小計：</td>
+                                <td class="text-end">$<span th:text="${#numbers.formatDecimal(order.subtotal, 1, 'COMMA', 0, 'POINT')}"></span></td>
+                            </tr>
+                            <tr th:if="${order.discountAmount != null && order.discountAmount.compareTo(T(java.math.BigDecimal).ZERO) > 0}">
+                                <td colspan="4" class="text-end text-danger">折扣：</td>
+                                <td class="text-end text-danger">-$<span th:text="${#numbers.formatDecimal(order.discountAmount, 1, 'COMMA', 0, 'POINT')}"></span></td>
+                            </tr>
+                            <tr>
+                                <td colspan="4" class="text-end">稅額：</td>
+                                <td class="text-end">$<span th:text="${#numbers.formatDecimal(order.taxAmount, 1, 'COMMA', 0, 'POINT')}"></span></td>
+                            </tr>
+                            <tr class="fw-bold fs-5">
+                                <td colspan="4" class="text-end">總計：</td>
+                                <td class="text-end text-primary">$<span th:text="${#numbers.formatDecimal(order.totalAmount, 1, 'COMMA', 0, 'POINT')}"></span></td>
+                            </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 側邊欄 -->
+        <div class="col-md-4">
+            <!-- 更新狀態 -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">更新狀態</h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/orders/{id}/status(id=${order.id})}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <div class="mb-3">
+                            <select class="form-select" name="status">
+                                <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.text}"
+                                        th:selected="${order.status == s}"></option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-check-lg me-1"></i>更新狀態
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 付款資訊 -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">付款資訊</h5>
+                </div>
+                <div class="card-body">
+                    <div th:if="${order.payments != null && !order.payments.empty}">
+                        <div th:each="payment : ${order.payments}" class="mb-3 pb-3 border-bottom">
+                            <div class="d-flex justify-content-between">
+                                <span th:text="${payment.paymentMethod.text}"></span>
+                                <span class="fw-bold">$<span th:text="${#numbers.formatDecimal(payment.amount, 1, 'COMMA', 0, 'POINT')}"></span></span>
+                            </div>
+                            <small class="text-muted" th:text="${#temporals.format(payment.createdAt, 'yyyy-MM-dd HH:mm')}"></small>
+                        </div>
+                    </div>
+                    <div th:unless="${order.payments != null && !order.payments.empty}" class="text-center text-muted py-3">
+                        暫無付款記錄
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

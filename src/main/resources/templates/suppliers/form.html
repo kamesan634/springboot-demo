@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title th:text="${isNew} ? '新增供應商' : '編輯供應商'">供應商表單</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="bi bi-building me-2"></i>
+            <span th:text="${isNew} ? '新增供應商' : '編輯供應商'"></span>
+        </h2>
+        <a th:href="@{/suppliers}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>返回列表
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form th:action="@{/suppliers/save}" th:object="${supplier}" method="post" class="needs-validation" novalidate>
+                <input type="hidden" th:field="*{id}"/>
+
+                <h5 class="mb-3">基本資料</h5>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label for="code" class="form-label">供應商代碼 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="code" th:field="*{code}"
+                               th:classappend="${#fields.hasErrors('code')} ? 'is-invalid'"
+                               required maxlength="20" th:readonly="${!isNew}">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></div>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="name" class="form-label">供應商名稱 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="name" th:field="*{name}"
+                               th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
+                               required maxlength="100">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="taxId" class="form-label">統一編號</label>
+                        <input type="text" class="form-control" id="taxId" th:field="*{taxId}"
+                               maxlength="10">
+                    </div>
+                </div>
+
+                <hr>
+
+                <h5 class="mb-3">聯絡資訊</h5>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label for="contactPerson" class="form-label">聯絡人</label>
+                        <input type="text" class="form-control" id="contactPerson" th:field="*{contactPerson}"
+                               maxlength="50">
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="phone" class="form-label">電話</label>
+                        <input type="tel" class="form-control" id="phone" th:field="*{phone}"
+                               maxlength="20">
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" th:field="*{email}"
+                               th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
+                               maxlength="100">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="address" class="form-label">地址</label>
+                    <input type="text" class="form-control" id="address" th:field="*{address}"
+                           maxlength="200">
+                </div>
+
+                <hr>
+
+                <h5 class="mb-3">付款條件</h5>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="paymentTerms" class="form-label">付款條件</label>
+                        <input type="text" class="form-control" id="paymentTerms" th:field="*{paymentTerms}"
+                               maxlength="100" placeholder="例如：月結30天">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="leadTimeDays" class="form-label">前置時間（天）</label>
+                        <div class="input-group">
+                            <input type="number" class="form-control" id="leadTimeDays" th:field="*{leadTimeDays}"
+                                   min="0" max="365">
+                            <span class="input-group-text">天</span>
+                        </div>
+                        <div class="form-text">從下單到交貨所需天數</div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="note" class="form-label">備註</label>
+                    <textarea class="form-control" id="note" th:field="*{note}"
+                              rows="3" maxlength="500"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="isActive" th:field="*{isActive}">
+                        <label class="form-check-label" for="isActive">啟用此供應商</label>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a th:href="@{/suppliers}" class="btn btn-outline-secondary">取消</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-1"></i>儲存
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

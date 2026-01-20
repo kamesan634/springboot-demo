@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title>採購單詳情</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="bi bi-cart-plus me-2"></i>採購單詳情
+            <small class="text-muted" th:text="${purchaseOrder.poNo}"></small>
+        </h2>
+        <a th:href="@{/purchase-orders}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>返回列表
+        </a>
+    </div>
+
+    <!-- 訊息提示 -->
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i><span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i><span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="row">
+        <!-- 採購單資訊 -->
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">採購單資訊</h5>
+                    <span th:switch="${purchaseOrder.status.name()}">
+                        <span th:case="'DRAFT'" class="badge bg-secondary fs-6">草稿</span>
+                        <span th:case="'PENDING'" class="badge bg-warning text-dark fs-6">待審核</span>
+                        <span th:case="'APPROVED'" class="badge bg-info fs-6">已審核</span>
+                        <span th:case="'ORDERED'" class="badge bg-primary fs-6">已下單</span>
+                        <span th:case="'PARTIAL_RECEIVED'" class="badge bg-info fs-6">部分收貨</span>
+                        <span th:case="'RECEIVED'" class="badge bg-success fs-6">已收貨</span>
+                        <span th:case="'CANCELLED'" class="badge bg-danger fs-6">已取消</span>
+                        <span th:case="*" th:text="${purchaseOrder.status.text}" class="badge bg-secondary fs-6"></span>
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-borderless mb-0">
+                                <tr>
+                                    <th style="width: 120px">採購單號</th>
+                                    <td><code th:text="${purchaseOrder.poNo}"></code></td>
+                                </tr>
+                                <tr>
+                                    <th>建立時間</th>
+                                    <td th:text="${#temporals.format(purchaseOrder.createdAt, 'yyyy-MM-dd HH:mm:ss')}"></td>
+                                </tr>
+                                <tr>
+                                    <th>供應商</th>
+                                    <td th:text="${purchaseOrder.supplier.name}"></td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-borderless mb-0">
+                                <tr>
+                                    <th style="width: 120px">預計交貨日</th>
+                                    <td>
+                                        <span th:if="${purchaseOrder.expectedDate}" th:text="${#temporals.format(purchaseOrder.expectedDate, 'yyyy-MM-dd')}"></span>
+                                        <span th:unless="${purchaseOrder.expectedDate}" class="text-muted">-</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>建立者</th>
+                                    <td th:text="${purchaseOrder.createdBy} ?: '-'"></td>
+                                </tr>
+                                <tr>
+                                    <th>備註</th>
+                                    <td>
+                                        <span th:if="${purchaseOrder.note}" th:text="${purchaseOrder.note}"></span>
+                                        <span th:unless="${purchaseOrder.note}" class="text-muted">-</span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 採購明細 -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">採購明細</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                            <tr>
+                                <th>商品</th>
+                                <th style="width: 100px" class="text-end">單價</th>
+                                <th style="width: 80px" class="text-center">數量</th>
+                                <th style="width: 80px" class="text-center">已收貨</th>
+                                <th style="width: 120px" class="text-end">小計</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="item : ${purchaseOrder.items}">
+                                <td>
+                                    <div th:text="${item.productName}"></div>
+                                    <small class="text-muted" th:text="${item.productSku}"></small>
+                                </td>
+                                <td class="text-end">$<span th:text="${#numbers.formatDecimal(item.unitPrice, 1, 'COMMA', 0, 'POINT')}"></span></td>
+                                <td class="text-center" th:text="${item.quantity}"></td>
+                                <td class="text-center">
+                                    <span th:text="${item.receivedQty}"></span>
+                                    <span th:if="${item.receivedQty < item.quantity}" class="text-warning ms-1">
+                                        (<span th:text="${item.pendingQty}"></span> 待收)
+                                    </span>
+                                </td>
+                                <td class="text-end fw-bold">$<span th:text="${#numbers.formatDecimal(item.subtotal, 1, 'COMMA', 0, 'POINT')}"></span></td>
+                            </tr>
+                            </tbody>
+                            <tfoot class="table-light">
+                            <tr class="fw-bold fs-5">
+                                <td colspan="4" class="text-end">總計：</td>
+                                <td class="text-end text-primary">$<span th:text="${#numbers.formatDecimal(purchaseOrder.totalAmount, 1, 'COMMA', 0, 'POINT')}"></span></td>
+                            </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 側邊欄 -->
+        <div class="col-md-4">
+            <!-- 更新狀態 -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">更新狀態</h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/purchase-orders/{id}/status(id=${purchaseOrder.id})}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <div class="mb-3">
+                            <select class="form-select" name="status">
+                                <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.text}"
+                                        th:selected="${purchaseOrder.status == s}"></option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-check-lg me-1"></i>更新狀態
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- 供應商資訊 -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">供應商資訊</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless mb-0">
+                        <tr>
+                            <th style="width: 80px">名稱</th>
+                            <td th:text="${purchaseOrder.supplier.name}"></td>
+                        </tr>
+                        <tr th:if="${purchaseOrder.supplier.contactPerson}">
+                            <th>聯絡人</th>
+                            <td th:text="${purchaseOrder.supplier.contactPerson}"></td>
+                        </tr>
+                        <tr th:if="${purchaseOrder.supplier.phone}">
+                            <th>電話</th>
+                            <td th:text="${purchaseOrder.supplier.phone}"></td>
+                        </tr>
+                        <tr th:if="${purchaseOrder.supplier.email}">
+                            <th>Email</th>
+                            <td th:text="${purchaseOrder.supplier.email}"></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

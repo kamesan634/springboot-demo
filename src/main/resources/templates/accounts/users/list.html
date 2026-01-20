@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title>使用者管理</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-person-gear me-2"></i>使用者管理</h2>
+        <a th:href="@{/users/new}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>新增使用者
+        </a>
+    </div>
+
+    <!-- 訊息提示 -->
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i><span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i><span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- 搜尋 -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form th:action="@{/users}" method="get" class="row g-3">
+                <div class="col-md-10">
+                    <input type="text" class="form-control" name="keyword" th:value="${keyword}"
+                           placeholder="搜尋使用者名稱或姓名...">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="bi bi-search me-1"></i>搜尋
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 使用者表格 -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                    <tr>
+                        <th style="width: 120px">帳號</th>
+                        <th>姓名</th>
+                        <th style="width: 120px">角色</th>
+                        <th>門市</th>
+                        <th>Email</th>
+                        <th style="width: 100px">狀態</th>
+                        <th style="width: 150px">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="user : ${users.content}">
+                        <td><code th:text="${user.username}"></code></td>
+                        <td th:text="${user.name}"></td>
+                        <td>
+                            <span th:if="${user.role != null}" class="badge bg-info" th:text="${user.role.name}"></span>
+                            <span th:unless="${user.role != null}" class="text-muted">-</span>
+                        </td>
+                        <td>
+                            <span th:if="${user.store != null}" th:text="${user.store.name}"></span>
+                            <span th:unless="${user.store != null}" class="text-muted">-</span>
+                        </td>
+                        <td>
+                            <span th:if="${user.email}" th:text="${user.email}" class="small"></span>
+                            <span th:unless="${user.email}" class="text-muted">-</span>
+                        </td>
+                        <td>
+                            <span th:if="${user.isActive}" class="badge bg-success">啟用</span>
+                            <span th:unless="${user.isActive}" class="badge bg-secondary">停用</span>
+                        </td>
+                        <td>
+                            <a th:href="@{/users/{id}/edit(id=${user.id})}"
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form th:action="@{/users/{id}/delete(id=${user.id})}"
+                                  method="post" class="d-inline"
+                                  onsubmit="return confirm('確定要刪除此使用者？')">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${users.empty}">
+                        <td colspan="7" class="text-center text-muted py-4">
+                            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                            暫無使用者資料
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 分頁 -->
+            <nav th:if="${users.totalPages > 1}" aria-label="分頁導航">
+                <ul class="pagination justify-content-center mb-0">
+                    <li class="page-item" th:classappend="${users.first} ? 'disabled'">
+                        <a class="page-link" th:href="@{/users(page=${users.number - 1}, keyword=${keyword})}">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, users.totalPages - 1)}"
+                        th:classappend="${i == users.number} ? 'active'">
+                        <a class="page-link" th:href="@{/users(page=${i}, keyword=${keyword})}" th:text="${i + 1}"></a>
+                    </li>
+                    <li class="page-item" th:classappend="${users.last} ? 'disabled'">
+                        <a class="page-link" th:href="@{/users(page=${users.number + 1}, keyword=${keyword})}">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+</body>
+</html>

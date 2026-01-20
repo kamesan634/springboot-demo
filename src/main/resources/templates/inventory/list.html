@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title>庫存管理</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-box-seam me-2"></i>庫存管理</h2>
+        <a th:href="@{/inventory/movements}" class="btn btn-outline-secondary">
+            <i class="bi bi-clock-history me-1"></i>異動記錄
+        </a>
+    </div>
+
+    <!-- 訊息提示 -->
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i><span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i><span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- 低庫存警告 -->
+    <div th:if="${!lowStockItems.empty}" class="alert alert-warning mb-4">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        <strong>低庫存警告：</strong>有 <span th:text="${#lists.size(lowStockItems)}"></span> 項商品庫存低於安全水位
+    </div>
+
+    <!-- 搜尋 -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form th:action="@{/inventory}" method="get" class="row g-3">
+                <div class="col-md-10">
+                    <input type="text" class="form-control" name="keyword" th:value="${keyword}"
+                           placeholder="搜尋商品名稱或 SKU...">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="bi bi-search me-1"></i>搜尋
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 庫存表格 -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                    <tr>
+                        <th style="width: 120px">SKU</th>
+                        <th>商品名稱</th>
+                        <th>門市/倉庫</th>
+                        <th style="width: 100px" class="text-end">庫存數量</th>
+                        <th style="width: 100px" class="text-end">安全庫存</th>
+                        <th style="width: 100px">狀態</th>
+                        <th style="width: 100px">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="inv : ${inventories.content}"
+                        th:classappend="${inv.isLowStock()} ? 'table-warning'">
+                        <td><code th:text="${inv.product.sku}"></code></td>
+                        <td th:text="${inv.product.name}"></td>
+                        <td th:text="${inv.store.name}"></td>
+                        <td class="text-end">
+                            <span th:text="${#numbers.formatInteger(inv.quantity, 1, 'COMMA')}"></span>
+                            <span th:if="${inv.product.unit != null}" th:text="${inv.product.unit.name}" class="text-muted ms-1"></span>
+                        </td>
+                        <td class="text-end">
+                            <span th:text="${#numbers.formatInteger(inv.safetyStock, 1, 'COMMA')}"></span>
+                        </td>
+                        <td>
+                            <span th:if="${inv.isLowStock()}" class="badge bg-warning text-dark">低庫存</span>
+                            <span th:unless="${inv.isLowStock()}" class="badge bg-success">正常</span>
+                        </td>
+                        <td>
+                            <a th:href="@{/inventory/{id}/adjust(id=${inv.id})}"
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-sliders"></i> 調整
+                            </a>
+                        </td>
+                    </tr>
+                    <tr th:if="${inventories.empty}">
+                        <td colspan="7" class="text-center text-muted py-4">
+                            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                            暫無庫存資料
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 分頁 -->
+            <nav th:if="${inventories.totalPages > 1}" aria-label="分頁導航">
+                <ul class="pagination justify-content-center mb-0">
+                    <li class="page-item" th:classappend="${inventories.first} ? 'disabled'">
+                        <a class="page-link" th:href="@{/inventory(page=${inventories.number - 1}, keyword=${keyword})}">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, inventories.totalPages - 1)}"
+                        th:classappend="${i == inventories.number} ? 'active'">
+                        <a class="page-link" th:href="@{/inventory(page=${i}, keyword=${keyword})}" th:text="${i + 1}"></a>
+                    </li>
+                    <li class="page-item" th:classappend="${inventories.last} ? 'disabled'">
+                        <a class="page-link" th:href="@{/inventory(page=${inventories.number + 1}, keyword=${keyword})}">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+</body>
+</html>

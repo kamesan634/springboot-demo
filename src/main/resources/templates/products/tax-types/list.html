@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title>稅別管理</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-percent me-2"></i>稅別管理</h2>
+        <a th:href="@{/tax-types/new}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>新增稅別
+        </a>
+    </div>
+
+    <!-- 訊息提示 -->
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i><span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i><span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- 稅別表格 -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                    <tr>
+                        <th style="width: 120px">代碼</th>
+                        <th>名稱</th>
+                        <th style="width: 120px">稅率</th>
+                        <th>說明</th>
+                        <th style="width: 100px">狀態</th>
+                        <th style="width: 150px">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="taxType : ${taxTypes.content}">
+                        <td><code th:text="${taxType.code}"></code></td>
+                        <td th:text="${taxType.name}"></td>
+                        <td>
+                            <span th:text="${#numbers.formatDecimal(taxType.rate * 100, 1, 2)}"></span>%
+                        </td>
+                        <td>
+                            <span th:if="${taxType.description}" th:text="${taxType.description}" class="text-muted"></span>
+                            <span th:unless="${taxType.description}" class="text-muted">-</span>
+                        </td>
+                        <td>
+                            <span th:if="${taxType.isActive}" class="badge bg-success">啟用</span>
+                            <span th:unless="${taxType.isActive}" class="badge bg-secondary">停用</span>
+                        </td>
+                        <td>
+                            <a th:href="@{/tax-types/{id}/edit(id=${taxType.id})}"
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form th:action="@{/tax-types/{id}/delete(id=${taxType.id})}"
+                                  method="post" class="d-inline"
+                                  onsubmit="return confirm('確定要刪除此稅別？')">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${taxTypes.empty}">
+                        <td colspan="6" class="text-center text-muted py-4">
+                            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                            暫無稅別資料
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 分頁 -->
+            <nav th:if="${taxTypes.totalPages > 1}" aria-label="分頁導航">
+                <ul class="pagination justify-content-center mb-0">
+                    <li class="page-item" th:classappend="${taxTypes.first} ? 'disabled'">
+                        <a class="page-link" th:href="@{/tax-types(page=${taxTypes.number - 1})}">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, taxTypes.totalPages - 1)}"
+                        th:classappend="${i == taxTypes.number} ? 'active'">
+                        <a class="page-link" th:href="@{/tax-types(page=${i})}" th:text="${i + 1}"></a>
+                    </li>
+                    <li class="page-item" th:classappend="${taxTypes.last} ? 'disabled'">
+                        <a class="page-link" th:href="@{/tax-types(page=${taxTypes.number + 1})}">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+</body>
+</html>

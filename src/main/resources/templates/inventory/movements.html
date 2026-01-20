@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title>庫存異動記錄</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-clock-history me-2"></i>庫存異動記錄</h2>
+        <a th:href="@{/inventory}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>返回庫存列表
+        </a>
+    </div>
+
+    <!-- 異動記錄表格 -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                    <tr>
+                        <th style="width: 160px">時間</th>
+                        <th style="width: 120px">SKU</th>
+                        <th>商品名稱</th>
+                        <th>門市</th>
+                        <th style="width: 100px">類型</th>
+                        <th style="width: 80px" class="text-end">數量</th>
+                        <th style="width: 80px" class="text-end">調整前</th>
+                        <th style="width: 80px" class="text-end">調整後</th>
+                        <th>原因</th>
+                        <th style="width: 100px">操作人</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="mov : ${movements.content}">
+                        <td th:text="${#temporals.format(mov.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+                        <td><code th:text="${mov.product.sku}"></code></td>
+                        <td th:text="${mov.product.name}"></td>
+                        <td th:text="${mov.store.name}"></td>
+                        <td>
+                            <span th:switch="${mov.type.name()}">
+                                <span th:case="'PURCHASE'" class="badge bg-success">採購入庫</span>
+                                <span th:case="'SALE'" class="badge bg-primary">銷售出庫</span>
+                                <span th:case="'TRANSFER_IN'" class="badge bg-info">調撥入庫</span>
+                                <span th:case="'TRANSFER_OUT'" class="badge bg-warning">調撥出庫</span>
+                                <span th:case="'ADJUSTMENT_IN'" class="badge bg-success">盤盈</span>
+                                <span th:case="'ADJUSTMENT_OUT'" class="badge bg-danger">盤虧</span>
+                                <span th:case="'RETURN'" class="badge bg-secondary">退貨</span>
+                                <span th:case="*" th:text="${mov.type.text}" class="badge bg-secondary"></span>
+                            </span>
+                        </td>
+                        <td class="text-end" th:text="${mov.quantity}"></td>
+                        <td class="text-end" th:text="${mov.beforeQty}"></td>
+                        <td class="text-end" th:text="${mov.afterQty}"></td>
+                        <td>
+                            <span th:if="${mov.reason}" th:text="${mov.reason}" class="small"></span>
+                            <span th:unless="${mov.reason}" class="text-muted">-</span>
+                        </td>
+                        <td th:text="${mov.operator}"></td>
+                    </tr>
+                    <tr th:if="${movements.empty}">
+                        <td colspan="10" class="text-center text-muted py-4">
+                            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                            暫無異動記錄
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 分頁 -->
+            <nav th:if="${movements.totalPages > 1}" aria-label="分頁導航">
+                <ul class="pagination justify-content-center mb-0">
+                    <li class="page-item" th:classappend="${movements.first} ? 'disabled'">
+                        <a class="page-link" th:href="@{/inventory/movements(page=${movements.number - 1}, productId=${productId})}">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, movements.totalPages - 1)}"
+                        th:classappend="${i == movements.number} ? 'active'">
+                        <a class="page-link" th:href="@{/inventory/movements(page=${i}, productId=${productId})}" th:text="${i + 1}"></a>
+                    </li>
+                    <li class="page-item" th:classappend="${movements.last} ? 'disabled'">
+                        <a class="page-link" th:href="@{/inventory/movements(page=${movements.number + 1}, productId=${productId})}">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+</body>
+</html>

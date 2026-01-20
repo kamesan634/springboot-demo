@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title th:text="${isNew} ? '新增客戶' : '編輯客戶'">客戶表單</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="bi bi-people me-2"></i>
+            <span th:text="${isNew} ? '新增客戶' : '編輯客戶'"></span>
+        </h2>
+        <a th:href="@{/customers}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>返回列表
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form th:action="@{/customers/save}" th:object="${customer}" method="post" class="needs-validation" novalidate>
+                <input type="hidden" th:field="*{id}"/>
+
+                <h5 class="mb-3">基本資料</h5>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label for="memberNo" class="form-label">會員編號 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="memberNo" th:field="*{memberNo}"
+                               th:classappend="${#fields.hasErrors('memberNo')} ? 'is-invalid'"
+                               required maxlength="20" th:readonly="${!isNew}">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('memberNo')}" th:errors="*{memberNo}"></div>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="name" class="form-label">姓名 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="name" th:field="*{name}"
+                               th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
+                               required maxlength="50">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="gender" class="form-label">性別</label>
+                        <select class="form-select" id="gender" th:field="*{gender}">
+                            <option value="">-- 請選擇 --</option>
+                            <option th:each="g : ${genders}" th:value="${g}" th:text="${g.text}"></option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label for="phone" class="form-label">手機 <span class="text-danger">*</span></label>
+                        <input type="tel" class="form-control" id="phone" th:field="*{phone}"
+                               th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'"
+                               required maxlength="20">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" th:field="*{email}"
+                               th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
+                               maxlength="100">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="birthday" class="form-label">生日</label>
+                        <input type="date" class="form-control" id="birthday" th:field="*{birthday}">
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="address" class="form-label">地址</label>
+                    <input type="text" class="form-control" id="address" th:field="*{address}"
+                           maxlength="200">
+                </div>
+
+                <hr>
+
+                <h5 class="mb-3">會員資訊</h5>
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label for="levelId" class="form-label">會員等級</label>
+                        <select class="form-select" id="levelId" name="levelId">
+                            <option value="">-- 無等級 --</option>
+                            <option th:each="level : ${levels}"
+                                    th:value="${level.id}"
+                                    th:text="${level.name}"
+                                    th:selected="${customer.level != null && customer.level.id == level.id}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="points" class="form-label">累計點數</label>
+                        <input type="number" class="form-control" id="points" th:field="*{points}"
+                               min="0" th:readonly="${!isNew}">
+                        <div class="form-text" th:unless="${isNew}">點數請透過訂單異動</div>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="totalConsumption" class="form-label">累計消費</label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" class="form-control" id="totalConsumption" th:field="*{totalConsumption}"
+                                   step="0.01" min="0" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="note" class="form-label">備註</label>
+                    <textarea class="form-control" id="note" th:field="*{note}"
+                              rows="3" maxlength="500"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="isActive" th:field="*{isActive}">
+                        <label class="form-check-label" for="isActive">啟用此客戶</label>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a th:href="@{/customers}" class="btn btn-outline-secondary">取消</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-1"></i>儲存
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

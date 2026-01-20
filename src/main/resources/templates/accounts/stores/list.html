@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title>門市管理</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-shop me-2"></i>門市管理</h2>
+        <a th:href="@{/stores/new}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>新增門市
+        </a>
+    </div>
+
+    <!-- 訊息提示 -->
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i><span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i><span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- 門市表格 -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                    <tr>
+                        <th style="width: 100px">代碼</th>
+                        <th>名稱</th>
+                        <th style="width: 100px">類型</th>
+                        <th>電話</th>
+                        <th>地址</th>
+                        <th style="width: 100px">狀態</th>
+                        <th style="width: 150px">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="store : ${stores.content}">
+                        <td><code th:text="${store.code}"></code></td>
+                        <td th:text="${store.name}"></td>
+                        <td>
+                            <span th:switch="${store.type.name()}">
+                                <span th:case="'STORE'" class="badge bg-primary">門市</span>
+                                <span th:case="'WAREHOUSE'" class="badge bg-secondary">倉庫</span>
+                                <span th:case="'HEADQUARTERS'" class="badge bg-info">總部</span>
+                                <span th:case="*" th:text="${store.type.text}" class="badge bg-secondary"></span>
+                            </span>
+                        </td>
+                        <td>
+                            <span th:if="${store.phone}" th:text="${store.phone}"></span>
+                            <span th:unless="${store.phone}" class="text-muted">-</span>
+                        </td>
+                        <td>
+                            <span th:if="${store.address}" th:text="${store.address}" class="small"></span>
+                            <span th:unless="${store.address}" class="text-muted">-</span>
+                        </td>
+                        <td>
+                            <span th:if="${store.isActive}" class="badge bg-success">啟用</span>
+                            <span th:unless="${store.isActive}" class="badge bg-secondary">停用</span>
+                        </td>
+                        <td>
+                            <a th:href="@{/stores/{id}/edit(id=${store.id})}"
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form th:action="@{/stores/{id}/delete(id=${store.id})}"
+                                  method="post" class="d-inline"
+                                  onsubmit="return confirm('確定要刪除此門市？')">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${stores.empty}">
+                        <td colspan="7" class="text-center text-muted py-4">
+                            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                            暫無門市資料
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

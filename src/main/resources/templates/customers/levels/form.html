@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title th:text="${isNew} ? '新增會員等級' : '編輯會員等級'">會員等級表單</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="bi bi-award me-2"></i>
+            <span th:text="${isNew} ? '新增會員等級' : '編輯會員等級'"></span>
+        </h2>
+        <a th:href="@{/customer-levels}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>返回列表
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form th:action="@{/customer-levels/save}" th:object="${level}" method="post" class="needs-validation" novalidate>
+                <input type="hidden" th:field="*{id}"/>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="code" class="form-label">等級代碼 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="code" th:field="*{code}"
+                               th:classappend="${#fields.hasErrors('code')} ? 'is-invalid'"
+                               required maxlength="10" th:readonly="${!isNew}">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></div>
+                        <div class="form-text" th:if="${isNew}">例如：BRONZE, SILVER, GOLD</div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="name" class="form-label">等級名稱 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="name" th:field="*{name}"
+                               th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
+                               required maxlength="20">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label for="minPoints" class="form-label">累計點數門檻 <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <input type="number" class="form-control" id="minPoints" th:field="*{minPoints}"
+                                   th:classappend="${#fields.hasErrors('minPoints')} ? 'is-invalid'"
+                                   required min="0">
+                            <span class="input-group-text">點</span>
+                        </div>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('minPoints')}" th:errors="*{minPoints}"></div>
+                        <div class="form-text">達到此點數可升級至此等級</div>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="discountRatePercent" class="form-label">折扣率</label>
+                        <div class="input-group">
+                            <input type="number" class="form-control" id="discountRatePercent"
+                                   step="1" min="0" max="100"
+                                   th:value="${level.discountRate != null ? level.discountRate * 100 : 100}"
+                                   onchange="document.getElementById('discountRate').value = this.value / 100">
+                            <span class="input-group-text">%</span>
+                            <input type="hidden" id="discountRate" th:field="*{discountRate}">
+                        </div>
+                        <div class="form-text">折扣後的價格百分比，例如 95 表示 95 折</div>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="pointsRate" class="form-label">點數倍率</label>
+                        <div class="input-group">
+                            <input type="number" class="form-control" id="pointsRate" th:field="*{pointsRate}"
+                                   step="0.1" min="1" max="10">
+                            <span class="input-group-text">x</span>
+                        </div>
+                        <div class="form-text">消費點數加成倍率</div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="benefits" class="form-label">說明</label>
+                    <textarea class="form-control" id="benefits" th:field="*{benefits}"
+                              rows="3" maxlength="500"></textarea>
+                </div>
+
+                <hr>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a th:href="@{/customer-levels}" class="btn btn-outline-secondary">取消</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-1"></i>儲存
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script layout:fragment="scripts">
+    document.addEventListener('DOMContentLoaded', function() {
+        const rateInput = document.getElementById('discountRate');
+        const ratePercentInput = document.getElementById('discountRatePercent');
+        if (rateInput.value) {
+            ratePercentInput.value = Math.round(parseFloat(rateInput.value) * 100);
+        }
+    });
+</script>
+</body>
+</html>

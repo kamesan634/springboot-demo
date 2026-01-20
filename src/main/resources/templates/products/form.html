@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title th:text="${product.id != null} ? '編輯商品' : '新增商品'">商品表單</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="page-header">
+        <h2>
+            <i class="bi bi-box"></i>
+            <span th:text="${product.id != null} ? '編輯商品' : '新增商品'">商品表單</span>
+        </h2>
+        <a th:href="@{/products}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> 返回列表
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form th:action="@{/products/save}" th:object="${product}" method="post" class="needs-validation" novalidate>
+                <input type="hidden" th:field="*{id}">
+
+                <div class="row">
+                    <!-- 基本資訊 -->
+                    <div class="col-md-6">
+                        <h5 class="mb-3"><i class="bi bi-info-circle"></i> 基本資訊</h5>
+
+                        <div class="mb-3">
+                            <label for="sku" class="form-label">商品編號 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="sku" th:field="*{sku}"
+                                   th:classappend="${#fields.hasErrors('sku')} ? 'is-invalid'"
+                                   required maxlength="50" placeholder="例如: SKU001">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('sku')}" th:errors="*{sku}">
+                                請輸入商品編號
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="name" class="form-label">商品名稱 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="name" th:field="*{name}"
+                                   th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
+                                   required maxlength="200" placeholder="請輸入商品名稱">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">
+                                請輸入商品名稱
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="description" class="form-label">商品說明</label>
+                            <textarea class="form-control" id="description" th:field="*{description}"
+                                      rows="3" placeholder="請輸入商品說明"></textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="category" class="form-label">分類</label>
+                                <select class="form-select" id="category" th:field="*{category.id}">
+                                    <option value="">-- 請選擇 --</option>
+                                    <option th:each="cat : ${categories}"
+                                            th:value="${cat.id}"
+                                            th:text="${cat.name}">分類名稱</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="unit" class="form-label">單位</label>
+                                <select class="form-select" id="unit" th:field="*{unit.id}">
+                                    <option value="">-- 請選擇 --</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 價格資訊 -->
+                    <div class="col-md-6">
+                        <h5 class="mb-3"><i class="bi bi-currency-dollar"></i> 價格資訊</h5>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="costPrice" class="form-label">成本價 <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" class="form-control" id="costPrice" th:field="*{costPrice}"
+                                           step="0.01" min="0" required placeholder="0.00">
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="sellingPrice" class="form-label">售價 <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" class="form-control" id="sellingPrice" th:field="*{sellingPrice}"
+                                           step="0.01" min="0" required placeholder="0.00">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="memberPrice" class="form-label">會員價</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" class="form-control" id="memberPrice" th:field="*{memberPrice}"
+                                       step="0.01" min="0" placeholder="0.00">
+                            </div>
+                        </div>
+
+                        <h5 class="mb-3 mt-4"><i class="bi bi-archive"></i> 庫存設定</h5>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="minStock" class="form-label">最低庫存</label>
+                                <input type="number" class="form-control" id="minStock" th:field="*{minStock}"
+                                       min="0" placeholder="0">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="maxStock" class="form-label">最高庫存</label>
+                                <input type="number" class="form-control" id="maxStock" th:field="*{maxStock}"
+                                       min="0" placeholder="不限制">
+                            </div>
+                        </div>
+
+                        <h5 class="mb-3 mt-4"><i class="bi bi-toggle-on"></i> 狀態設定</h5>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="isActive" th:field="*{isActive}">
+                                    <label class="form-check-label" for="isActive">啟用商品</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="isSellable" th:field="*{isSellable}">
+                                    <label class="form-check-label" for="isSellable">可供銷售</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a th:href="@{/products}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle"></i> 取消
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i> 儲存
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

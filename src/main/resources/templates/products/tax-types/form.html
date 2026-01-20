@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title th:text="${isNew} ? '新增稅別' : '編輯稅別'">稅別表單</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="bi bi-percent me-2"></i>
+            <span th:text="${isNew} ? '新增稅別' : '編輯稅別'"></span>
+        </h2>
+        <a th:href="@{/tax-types}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>返回列表
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form th:action="@{/tax-types/save}" th:object="${taxType}" method="post" class="needs-validation" novalidate>
+                <input type="hidden" th:field="*{id}"/>
+
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label for="code" class="form-label">稅別代碼 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="code" th:field="*{code}"
+                               th:classappend="${#fields.hasErrors('code')} ? 'is-invalid'"
+                               required maxlength="10" th:readonly="${!isNew}">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></div>
+                        <div class="form-text" th:if="${isNew}">例如：TAX5, TAX_FREE</div>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="name" class="form-label">稅別名稱 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="name" th:field="*{name}"
+                               th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'"
+                               required maxlength="30">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                        <div class="form-text">例如：應稅5%、免稅</div>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="rate" class="form-label">稅率 <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <input type="number" class="form-control" id="ratePercent"
+                                   step="0.01" min="0" max="100"
+                                   th:value="${taxType.rate != null ? taxType.rate * 100 : 0}"
+                                   onchange="document.getElementById('rate').value = this.value / 100">
+                            <span class="input-group-text">%</span>
+                            <input type="hidden" id="rate" th:field="*{rate}">
+                        </div>
+                        <div class="form-text">輸入百分比，例如：5 表示 5%</div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="description" class="form-label">說明</label>
+                    <textarea class="form-control" id="description" th:field="*{description}"
+                              rows="3" maxlength="200"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="isActive" th:field="*{isActive}">
+                        <label class="form-check-label" for="isActive">啟用此稅別</label>
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a th:href="@{/tax-types}" class="btn btn-outline-secondary">取消</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-1"></i>儲存
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script layout:fragment="scripts">
+    // 頁面載入時同步稅率顯示
+    document.addEventListener('DOMContentLoaded', function() {
+        const rateInput = document.getElementById('rate');
+        const ratePercentInput = document.getElementById('ratePercent');
+        if (rateInput.value) {
+            ratePercentInput.value = (parseFloat(rateInput.value) * 100).toFixed(2);
+        }
+    });
+</script>
+</body>
+</html>

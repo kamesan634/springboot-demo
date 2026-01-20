@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title layout:title-pattern="$CONTENT_TITLE - ERP Demo">ERP Demo</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link th:href="@{/css/custom.css}" rel="stylesheet">
+
+    <!-- 額外的 CSS -->
+    <th:block layout:fragment="css"></th:block>
+</head>
+<body>
+    <div class="wrapper">
+        <!-- 側邊欄 -->
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h3><i class="bi bi-box-seam"></i> ERP Demo</h3>
+            </div>
+
+            <ul class="sidebar-nav">
+                <!-- Dashboard -->
+                <li class="nav-item">
+                    <a th:href="@{/dashboard}" class="nav-link" th:classappend="${activeMenu == 'dashboard'} ? 'active' : ''">
+                        <i class="bi bi-speedometer2"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+
+                <!-- 基礎資料 -->
+                <li class="nav-item">
+                    <a href="#masterDataSubmenu" data-bs-toggle="collapse" class="nav-link dropdown-toggle">
+                        <i class="bi bi-database"></i>
+                        <span>基礎資料</span>
+                    </a>
+                    <ul class="collapse list-unstyled submenu" id="masterDataSubmenu">
+                        <li><a th:href="@{/products}" class="nav-link"><i class="bi bi-box"></i> 商品管理</a></li>
+                        <li><a th:href="@{/categories}" class="nav-link"><i class="bi bi-tags"></i> 分類管理</a></li>
+                        <li><a th:href="@{/units}" class="nav-link"><i class="bi bi-rulers"></i> 單位管理</a></li>
+                        <li><a th:href="@{/tax-types}" class="nav-link"><i class="bi bi-percent"></i> 稅別管理</a></li>
+                    </ul>
+                </li>
+
+                <!-- 客戶管理 -->
+                <li class="nav-item">
+                    <a href="#customerSubmenu" data-bs-toggle="collapse" class="nav-link dropdown-toggle">
+                        <i class="bi bi-people"></i>
+                        <span>客戶管理</span>
+                    </a>
+                    <ul class="collapse list-unstyled submenu" id="customerSubmenu">
+                        <li><a th:href="@{/customers}" class="nav-link"><i class="bi bi-person"></i> 客戶列表</a></li>
+                        <li><a th:href="@{/customer-levels}" class="nav-link"><i class="bi bi-star"></i> 會員等級</a></li>
+                    </ul>
+                </li>
+
+                <!-- 供應商管理 -->
+                <li class="nav-item">
+                    <a th:href="@{/suppliers}" class="nav-link">
+                        <i class="bi bi-truck"></i>
+                        <span>供應商管理</span>
+                    </a>
+                </li>
+
+                <!-- 庫存管理 -->
+                <li class="nav-item">
+                    <a href="#inventorySubmenu" data-bs-toggle="collapse" class="nav-link dropdown-toggle">
+                        <i class="bi bi-archive"></i>
+                        <span>庫存管理</span>
+                    </a>
+                    <ul class="collapse list-unstyled submenu" id="inventorySubmenu">
+                        <li><a th:href="@{/inventory}" class="nav-link"><i class="bi bi-clipboard-data"></i> 庫存查詢</a></li>
+                        <li><a th:href="@{/inventory/movements}" class="nav-link"><i class="bi bi-arrow-left-right"></i> 異動記錄</a></li>
+                    </ul>
+                </li>
+
+                <!-- 銷售管理 -->
+                <li class="nav-item">
+                    <a href="#salesSubmenu" data-bs-toggle="collapse" class="nav-link dropdown-toggle">
+                        <i class="bi bi-cart"></i>
+                        <span>銷售管理</span>
+                    </a>
+                    <ul class="collapse list-unstyled submenu" id="salesSubmenu">
+                        <li><a th:href="@{/orders}" class="nav-link"><i class="bi bi-receipt"></i> 訂單管理</a></li>
+                        <li><a th:href="@{/promotions}" class="nav-link"><i class="bi bi-megaphone"></i> 促銷活動</a></li>
+                        <li><a th:href="@{/coupons}" class="nav-link"><i class="bi bi-ticket-perforated"></i> 優惠券</a></li>
+                    </ul>
+                </li>
+
+                <!-- 採購管理 -->
+                <li class="nav-item">
+                    <a th:href="@{/purchase-orders}" class="nav-link">
+                        <i class="bi bi-bag"></i>
+                        <span>採購管理</span>
+                    </a>
+                </li>
+
+                <!-- 報表 -->
+                <li class="nav-item">
+                    <a href="#reportSubmenu" data-bs-toggle="collapse" class="nav-link dropdown-toggle">
+                        <i class="bi bi-bar-chart"></i>
+                        <span>報表中心</span>
+                    </a>
+                    <ul class="collapse list-unstyled submenu" id="reportSubmenu">
+                        <li><a th:href="@{/reports/sales}" class="nav-link"><i class="bi bi-graph-up"></i> 銷售報表</a></li>
+                        <li><a th:href="@{/reports/inventory}" class="nav-link"><i class="bi bi-clipboard2-data"></i> 庫存報表</a></li>
+                        <li><a th:href="@{/reports/purchasing}" class="nav-link"><i class="bi bi-file-earmark-text"></i> 採購報表</a></li>
+                    </ul>
+                </li>
+
+                <!-- 系統管理 -->
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                    <a href="#systemSubmenu" data-bs-toggle="collapse" class="nav-link dropdown-toggle">
+                        <i class="bi bi-gear"></i>
+                        <span>系統管理</span>
+                    </a>
+                    <ul class="collapse list-unstyled submenu" id="systemSubmenu">
+                        <li><a th:href="@{/users}" class="nav-link"><i class="bi bi-person-gear"></i> 使用者管理</a></li>
+                        <li><a th:href="@{/roles}" class="nav-link"><i class="bi bi-shield-lock"></i> 角色管理</a></li>
+                        <li><a th:href="@{/stores}" class="nav-link"><i class="bi bi-building"></i> 門市管理</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- 主內容區 -->
+        <div id="content">
+            <!-- 頂部導航 -->
+            <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom">
+                <div class="container-fluid">
+                    <button type="button" id="sidebarToggle" class="btn btn-link">
+                        <i class="bi bi-list fs-4"></i>
+                    </button>
+
+                    <div class="navbar-nav ms-auto">
+                        <div class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
+                               data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-person-circle"></i>
+                                <span sec:authentication="name">使用者</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                                <li><a class="dropdown-item" href="#"><i class="bi bi-person"></i> 個人資料</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form th:action="@{/logout}" method="post">
+                                        <button type="submit" class="dropdown-item">
+                                            <i class="bi bi-box-arrow-right"></i> 登出
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- 頁面內容 -->
+            <main class="main-content">
+                <div layout:fragment="content">
+                    <!-- 頁面內容將在此插入 -->
+                </div>
+            </main>
+
+            <!-- 頁尾 -->
+            <footer class="footer">
+                <div class="container-fluid">
+                    <span class="text-muted">&copy; 2024 ERP Demo. All rights reserved.</span>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script th:src="@{/js/common.js}"></script>
+
+    <!-- 額外的 JS -->
+    <th:block layout:fragment="js"></th:block>
+</body>
+</html>

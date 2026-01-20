@@ -1,0 +1,37 @@
+# =====================================================
+# 測試環境配置
+# =====================================================
+
+spring:
+  # 使用 H2 內嵌資料庫
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;MODE=MySQL
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+
+  # JPA 配置
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    database-platform: org.hibernate.dialect.H2Dialect
+
+  # 停用 Redis Session
+  session:
+    store-type: none
+
+  # 停用 Flyway
+  flyway:
+    enabled: false
+
+  # H2 Console
+  h2:
+    console:
+      enabled: true
+
+# 日誌配置
+logging:
+  level:
+    root: WARN
+    com.kamesan.erpdemo: DEBUG

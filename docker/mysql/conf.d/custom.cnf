@@ -1,0 +1,26 @@
+[mysqld]
+# 字符集設定
+character-set-server=utf8mb4
+collation-server=utf8mb4_unicode_ci
+
+# 時區設定
+default-time-zone='+08:00'
+
+# 效能優化
+max_connections=200
+innodb_buffer_pool_size=256M
+innodb_log_file_size=64M
+
+# 日誌設定
+slow_query_log=1
+slow_query_log_file=/var/lib/mysql/slow.log
+long_query_time=2
+
+# 允許外部連線
+bind-address=0.0.0.0
+
+[client]
+default-character-set=utf8mb4
+
+[mysql]
+default-character-set=utf8mb4

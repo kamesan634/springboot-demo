@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title>銷售報表</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-graph-up me-2"></i>銷售報表</h2>
+    </div>
+
+    <!-- 統計卡片 -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2 opacity-75">今日訂單數</h6>
+                            <h2 class="card-title mb-0" th:text="${todayOrders}">0</h2>
+                        </div>
+                        <i class="bi bi-receipt fs-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2 opacity-75">今日銷售額</h6>
+                            <h2 class="card-title mb-0">
+                                $<span th:text="${#numbers.formatDecimal(todaySales, 1, 'COMMA', 0, 'POINT')}">0</span>
+                            </h2>
+                        </div>
+                        <i class="bi bi-currency-dollar fs-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2 opacity-75">總訂單數</h6>
+                            <h2 class="card-title mb-0" th:text="${#numbers.formatInteger(totalOrders, 1, 'COMMA')}">0</h2>
+                        </div>
+                        <i class="bi bi-cart-check fs-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 報表說明 -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">報表說明</h5>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-info mb-0">
+                <i class="bi bi-info-circle me-2"></i>
+                完整的銷售報表功能包含：
+                <ul class="mb-0 mt-2">
+                    <li>依日期範圍查詢銷售統計</li>
+                    <li>依商品分類統計銷售額</li>
+                    <li>依門市統計銷售額</li>
+                    <li>銷售趨勢圖表（折線圖、長條圖）</li>
+                    <li>匯出 Excel/PDF 報表</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

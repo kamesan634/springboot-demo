@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title>商品管理</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="page-header">
+        <h2><i class="bi bi-box"></i> 商品管理</h2>
+        <a th:href="@{/products/new}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> 新增商品
+        </a>
+    </div>
+
+    <!-- 訊息提示 -->
+    <div th:if="${message}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle"></i> [[${message}]]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle"></i> [[${error}]]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- 搜尋表單 -->
+    <div class="search-form">
+        <form th:action="@{/products}" method="get" class="row g-3">
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" class="form-control" name="keyword" th:value="${keyword}"
+                           placeholder="搜尋商品編號或名稱...">
+                </div>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-outline-primary">
+                    <i class="bi bi-search"></i> 搜尋
+                </button>
+                <a th:href="@{/products}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise"></i> 重設
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- 商品列表 -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>商品編號</th>
+                            <th>商品名稱</th>
+                            <th>分類</th>
+                            <th>單位</th>
+                            <th class="text-end">成本價</th>
+                            <th class="text-end">售價</th>
+                            <th>狀態</th>
+                            <th class="text-center">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="product : ${products.content}">
+                            <td th:text="${product.sku}">SKU001</td>
+                            <td th:text="${product.name}">商品名稱</td>
+                            <td th:text="${product.categoryName}">分類</td>
+                            <td th:text="${product.unitName}">單位</td>
+                            <td class="text-end format-currency" th:text="${product.costPrice}">100</td>
+                            <td class="text-end format-currency" th:text="${product.sellingPrice}">200</td>
+                            <td>
+                                <span class="badge" th:classappend="${product.isActive} ? 'bg-success' : 'bg-secondary'"
+                                      th:text="${product.isActive} ? '啟用' : '停用'">啟用</span>
+                            </td>
+                            <td class="text-center">
+                                <a th:href="@{/products/{id}/edit(id=${product.id})}"
+                                   class="btn btn-sm btn-outline-primary" title="編輯">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form th:action="@{/products/{id}/delete(id=${product.id})}"
+                                      method="post" class="d-inline"
+                                      onsubmit="return confirm('確定要刪除此商品嗎？');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="刪除">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${products.empty}">
+                            <td colspan="8" class="text-center py-4">
+                                <div class="empty-state">
+                                    <i class="bi bi-inbox"></i>
+                                    <h5>暫無商品資料</h5>
+                                    <p>請點擊「新增商品」按鈕建立第一筆商品</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 分頁 -->
+            <nav th:if="${products.totalPages > 1}" aria-label="Page navigation">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item" th:classappend="${products.first} ? 'disabled'">
+                        <a class="page-link" th:href="@{/products(page=${products.number - 1}, keyword=${keyword})}">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, products.totalPages - 1)}"
+                        th:classappend="${i == products.number} ? 'active'">
+                        <a class="page-link" th:href="@{/products(page=${i}, keyword=${keyword})}"
+                           th:text="${i + 1}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${products.last} ? 'disabled'">
+                        <a class="page-link" th:href="@{/products(page=${products.number + 1}, keyword=${keyword})}">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="text-muted text-center">
+                共 <span th:text="${products.totalElements}">0</span> 筆資料
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title>庫存報表</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-box-seam me-2"></i>庫存報表</h2>
+    </div>
+
+    <!-- 統計卡片 -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2 opacity-75">總商品數</h6>
+                            <h2 class="card-title mb-0" th:text="${#numbers.formatInteger(totalProducts, 1, 'COMMA')}">0</h2>
+                        </div>
+                        <i class="bi bi-box fs-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2 opacity-75">庫存項目數</h6>
+                            <h2 class="card-title mb-0" th:text="${#numbers.formatInteger(totalItems, 1, 'COMMA')}">0</h2>
+                        </div>
+                        <i class="bi bi-box-seam fs-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card bg-warning text-dark">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2 opacity-75">低庫存警告</h6>
+                            <h2 class="card-title mb-0" th:text="${lowStockCount}">0</h2>
+                        </div>
+                        <i class="bi bi-exclamation-triangle fs-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 低庫存清單 -->
+    <div class="card mb-4" th:if="${!lowStockItems.empty}">
+        <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0"><i class="bi bi-exclamation-triangle me-2"></i>低庫存商品</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                    <tr>
+                        <th>SKU</th>
+                        <th>商品名稱</th>
+                        <th>門市</th>
+                        <th class="text-end">目前庫存</th>
+                        <th class="text-end">安全庫存</th>
+                        <th class="text-end">差額</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="inv : ${lowStockItems}">
+                        <td><code th:text="${inv.product.sku}"></code></td>
+                        <td th:text="${inv.product.name}"></td>
+                        <td th:text="${inv.store.name}"></td>
+                        <td class="text-end text-danger fw-bold" th:text="${inv.quantity}"></td>
+                        <td class="text-end" th:text="${inv.safetyStock}"></td>
+                        <td class="text-end text-danger" th:text="${inv.quantity - inv.safetyStock}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 報表說明 -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">報表說明</h5>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-info mb-0">
+                <i class="bi bi-info-circle me-2"></i>
+                完整的庫存報表功能包含：
+                <ul class="mb-0 mt-2">
+                    <li>依分類統計庫存金額</li>
+                    <li>依門市統計庫存數量</li>
+                    <li>庫存週轉率分析</li>
+                    <li>庫存異動歷史查詢</li>
+                    <li>匯出 Excel/PDF 報表</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

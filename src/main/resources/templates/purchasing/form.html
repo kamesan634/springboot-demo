@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title>新增採購單</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-cart-plus me-2"></i>新增採購單</h2>
+        <a th:href="@{/purchase-orders}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>返回列表
+        </a>
+    </div>
+
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle me-2"></i>
+        完整的採購單新增功能需要商品選擇和明細編輯，建議整合 AJAX 動態載入商品資料。
+        此為簡化版表單，僅供展示基本欄位。
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form class="needs-validation" novalidate>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="supplier" class="form-label">供應商 <span class="text-danger">*</span></label>
+                        <select class="form-select" id="supplier" required>
+                            <option value="">-- 請選擇供應商 --</option>
+                            <option th:each="supplier : ${suppliers}"
+                                    th:value="${supplier.id}"
+                                    th:text="${supplier.name}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="expectedDate" class="form-label">預計交貨日</label>
+                        <input type="date" class="form-control" id="expectedDate">
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="note" class="form-label">備註</label>
+                    <textarea class="form-control" id="note" rows="3"></textarea>
+                </div>
+
+                <hr>
+
+                <h5 class="mb-3">採購明細</h5>
+                <div class="alert alert-secondary">
+                    <i class="bi bi-lightbulb me-2"></i>
+                    在完整實作中，此處會有商品搜尋和明細表格，可動態新增/移除採購項目。
+                </div>
+
+                <hr>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a th:href="@{/purchase-orders}" class="btn btn-outline-secondary">取消</a>
+                    <button type="button" class="btn btn-primary" disabled>
+                        <i class="bi bi-check-lg me-1"></i>儲存（功能開發中）
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

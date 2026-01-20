@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/main}">
+<head>
+    <title>採購報表</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-cart-plus me-2"></i>採購報表</h2>
+    </div>
+
+    <!-- 統計卡片 -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2 opacity-75">總採購單數</h6>
+                            <h2 class="card-title mb-0" th:text="${#numbers.formatInteger(totalPurchaseOrders, 1, 'COMMA')}">0</h2>
+                        </div>
+                        <i class="bi bi-cart-plus fs-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 報表說明 -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">報表說明</h5>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-info mb-0">
+                <i class="bi bi-info-circle me-2"></i>
+                完整的採購報表功能包含：
+                <ul class="mb-0 mt-2">
+                    <li>依日期範圍查詢採購統計</li>
+                    <li>依供應商統計採購金額</li>
+                    <li>採購交期追蹤</li>
+                    <li>採購趨勢分析</li>
+                    <li>匯出 Excel/PDF 報表</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

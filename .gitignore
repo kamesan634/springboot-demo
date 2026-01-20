@@ -1,0 +1,85 @@
+# ===== Build =====
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# ===== IDE =====
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# Eclipse
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+# VS Code
+.vscode/
+
+# NetBeans
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== Logs =====
+logs/
+*.log
+
+# ===== Temporary =====
+*.tmp
+*.bak
+*.swp
+*~
+
+# ===== Maven =====
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# ===== Environment & Secrets =====
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+application-local.yml
+application-local.properties
+application-prod.yml
+application-prod.properties
+
+# ===== Docker =====
+docker/mysql/data/
+docker/redis/data/
+
+# ===== JaCoCo =====
+jacoco.exec
+
+# ===== Claude Code =====
+/.claude/settings.local.json
+
+# ===== Test Files =====
+cookies.txt
+csrf.txt
+login_page.html
+products.html
+response.html
